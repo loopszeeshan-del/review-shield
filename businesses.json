@@ -1,0 +1,32 @@
+{
+  "demo-dental": {
+    "name": "Bright Smile Dental",
+    "category": "Dental Clinic",
+    "tagline": "Thank you for visiting us today!",
+    "color": "#2563EB",
+    "googleReviewUrl": "https://www.google.com/search?q=Bright+Smile+Dental+reviews",
+    "web3formsKey": "YOUR_WEB3FORMS_ACCESS_KEY",
+    "logoUrl": "",
+    "showRedirectNotice": true
+  },
+  "demo-cafe": {
+    "name": "Roast & Crumb Cafe",
+    "category": "Cafe & Bakery",
+    "tagline": "We'd love to hear how your visit was.",
+    "color": "#B45309",
+    "googleReviewUrl": "https://www.google.com/search?q=Roast+and+Crumb+Cafe+reviews",
+    "web3formsKey": "YOUR_WEB3FORMS_ACCESS_KEY",
+    "logoUrl": "",
+    "showRedirectNotice": true
+  },
+  "demo-auto": {
+    "name": "Precision Auto Care",
+    "category": "Auto Repair",
+    "tagline": "How did we do with your vehicle today?",
+    "color": "#0F766E",
+    "googleReviewUrl": "https://www.google.com/search?q=Precision+Auto+Care+reviews",
+    "web3formsKey": "YOUR_WEB3FORMS_ACCESS_KEY",
+    "logoUrl": "",
+    "showRedirectNotice": true
+  }
+}

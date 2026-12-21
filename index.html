@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share Your Experience</title>
+  <style>
+    :root {
+      --brand: #2563EB;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --star-idle: #D1D5DB;
+      --star-active: #F59E0B;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--brand) 12%, transparent), transparent 45%),
+        radial-gradient(circle at bottom left, color-mix(in srgb, var(--brand) 8%, transparent), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 36px 28px 28px;
+      box-shadow: 0 20px 50px rgba(17, 24, 39, 0.08);
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      text-align: center;
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      margin: 0 auto 18px;
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 28%, transparent);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 10%, transparent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      transition: transform 0.16s ease;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.16);
+    }
+
+    .star-btn svg {
+      width: 42px;
+      height: 42px;
+      fill: var(--star-idle);
+      transition: fill 0.16s ease;
+    }
+
+    .star-btn.active svg {
+      fill: var(--star-active);
+    }
+
+    .rating-label {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .panel {
+      display: none;
+      margin-top: 20px;
+      text-align: left;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .panel.show {
+      display: block;
+    }
+
+    .center-panel {
+      text-align: center;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 10px 20px color-mix(in srgb, var(--brand) 25%, transparent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-secondary {
+      background: #F3F4F6;
+      color: #374151;
+      margin-top: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .notice {
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #D1FAE5;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 26px;
+    }
+
+    .countdown {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid #F3F4F6;
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+
+    .footer a {
+      color: #6B7280;
+      text-decoration: underline;
+    }
+
+    .powered {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #9CA3AF;
+      text-align: center;
+    }
+
+    .error-msg {
+      color: #DC2626;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="logoWrap" class="logo-wrap">BS</div>
+    <div id="bizCategory" class="badge">Loading...</div>
+    <h1 id="bizName">Loading...</h1>
+    <p id="bizTagline" class="subtitle">Please tap a star to rate your experience.</p>
+
+    <div id="ratingSection">
+      <div class="stars" role="radiogroup" aria-label="Rate your experience">
+        <button class="star-btn" data-value="1" aria-label="1 star" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </button>
+        <button class="star-btn" data-value="2" aria-label="2 stars" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </button>
+        <button class="star-btn" data-value="3" aria-label="3 stars" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </button>
+        <button class="star-btn" data-value="4" aria-label="4 stars" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </button>
+        <button class="star-btn" data-value="5" aria-label="5 stars" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </button>
+      </div>
+      <div id="ratingLabel" class="rating-label">Tap a star to continue</div>
+    </div>
+
+    <!-- High Rating (4-5 Stars) -->
+    <section id="positivePanel" class="panel center-panel">
+      <div class="success-icon">★</div>
+      <h2 style="font-size:20px; margin-bottom:8px;">Thank you so much!</h2>
+      <p class="subtitle" style="margin-bottom:18px;">
+        We're thrilled you had a great experience. Would you mind sharing a quick review on Google? It really helps our team!
+      </p>
+      <a id="googleBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary">
+        Leave a Google Review
+      </a>
+      <p id="countdownText" class="countdown"></p>
+    </section>
+
+    <!-- Low Rating (1-3 Stars) -->
+    <section id="negativePanel" class="panel">
+      <div class="notice">
+        We're sorry we didn't earn 5 stars today. Please share what happened below so management can make it right directly.
+      </div>
+      <form id="feedbackForm">
+        <div class="form-group">
+          <label for="custName">Your Name</label>
+          <input id="custName" type="text" placeholder="e.g. Ali / Sarah" required />
+        </div>
+        <div class="form-group">
+          <label for="custContact">Phone or Email (so we can follow up)</label>
+          <input id="custContact" type="text" placeholder="e.g. email or phone number" required />
+        </div>
+        <div class="form-group">
+          <label for="custMessage">How can we improve?</label>
+          <textarea id="custMessage" placeholder="Tell us what went wrong..." required></textarea>
+        </div>
+        <button id="submitBtn" type="submit" class="btn btn-primary">Send Private Feedback</button>
+        <p id="formError" class="error-msg"></p>
+      </form>
+      <div class="footer" style="text-align:center;">
+        Prefer to post publicly? <a id="directGoogleLink" href="#" target="_blank" rel="noopener">Open Google Reviews</a>
+      </div>
+    </section>
+
+    <!-- Submitted Confirmation -->
+    <section id="thanksPanel" class="panel center-panel">
+      <div class="success-icon">✓</div>
+      <h2 style="font-size:20px; margin-bottom:8px;">Feedback Received</h2>
+      <p class="subtitle" style="margin-bottom:16px;">
+        Thank you for telling us directly. Our manager has received your message and will follow up shortly.
+      </p>
+      <button type="button" class="btn btn-secondary" onclick="window.location.reload()">Done</button>
+    </section>
+  </main>
+
+  <div class="powered">Powered by ReviewShield • Free 14-Day Trial Demo</div>
+
+  <script>
+    const FALLBACK_DATA = {
+      "demo-dental": {
+        name: "Bright Smile Dental",
+        category: "Dental Clinic",
+        tagline: "Thank you for visiting us today!",
+        color: "#2563EB",
+        googleReviewUrl: "https://www.google.com/search?q=Bright+Smile+Dental+reviews",
+        web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY",
+        logoUrl: "",
+        showRedirectNotice: true
+      }
+    };
+
+    const LABELS = {
+      1: "Very disappointed",
+      2: "Could be better",
+      3: "It was okay",
+      4: "Great experience!",
+      5: "Loved it!"
+    };
+
+    let activeBiz = null;
+    let selectedRating = 0;
+    let redirectTimer = null;
+
+    function getSlug() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get("b") || "demo-dental").trim().toLowerCase();
+    }
+
+    function getInitials(name) {
+      return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join("");
+    }
+
+    async function loadBusiness() {
+      const slug = getSlug();
+      let db = FALLBACK_DATA;
+      try {
+        const res = await fetch("./businesses.json", { cache: "no-store" });
+        if (res.ok) db = await res.json();
+      } catch (e) {
+        // Fallback allows previewing even if opened directly from file://
+      }
+
+      activeBiz = db[slug] || db[Object.keys(db)[0]] || FALLBACK_DATA["demo-dental"];
+      activeBiz.slug = slug;
+
+      document.title = `Rate ${activeBiz.name}`;
+      document.documentElement.style.setProperty("--brand", activeBiz.color || "#2563EB");
+      document.getElementById("bizName").textContent = activeBiz.name;
+      document.getElementById("bizCategory").textContent = activeBiz.category || "Customer Feedback";
+      document.getElementById("bizTagline").textContent = activeBiz.tagline || "How was your experience with us?";
+
+      const logoWrap = document.getElementById("logoWrap");
+      if (activeBiz.logoUrl) {
+        logoWrap.innerHTML = `<img src="${activeBiz.logoUrl}" alt="${activeBiz.name}" />`;
+      } else {
+        logoWrap.textContent = getInitials(activeBiz.name);
+      }
+
+      document.getElementById("googleBtn").href = activeBiz.googleReviewUrl;
+      document.getElementById("directGoogleLink").href = activeBiz.googleReviewUrl;
+    }
+
+    const starBtns = Array.from(document.querySelectorAll(".star-btn"));
+    const ratingLabel = document.getElementById("ratingLabel");
+
+    function paintStars(count) {
+      starBtns.forEach(btn => {
+        const val = Number(btn.dataset.value);
+        btn.classList.toggle("active", val <= count);
+      });
+    }
+
+    starBtns.forEach(btn => {
+      const val = Number(btn.dataset.value);
+      btn.addEventListener("mouseenter", () => paintStars(val));
+      btn.addEventListener("mouseleave", () => paintStars(selectedRating));
+      btn.addEventListener("click", () => handleRating(val));
+    });
+
+    function handleRating(val) {
+      selectedRating = val;
+      paintStars(val);
+      ratingLabel.textContent = LABELS[val] || "";
+
+      if (redirectTimer) {
+        clearInterval(redirectTimer);
+        redirectTimer = null;
+      }
+
+      const pos = document.getElementById("positivePanel");
+      const neg = document.getElementById("negativePanel");
+      const thx = document.getElementById("thanksPanel");
+
+      pos.classList.remove("show");
+      neg.classList.remove("show");
+      thx.classList.remove("show");
+
+      if (val >= 4) {
+        pos.classList.add("show");
+        if (activeBiz && activeBiz.showRedirectNotice !== false) {
+          let sec = 3;
+          const cd = document.getElementById("countdownText");
+          cd.textContent = `Opening Google Reviews in ${sec}s...`;
+          redirectTimer = setInterval(() => {
+            sec -= 1;
+            if (sec <= 0) {
+              clearInterval(redirectTimer);
+              cd.textContent = "Tap the button above if it didn't open automatically.";
+              window.open(activeBiz.googleReviewUrl, "_blank", "noopener");
+            } else {
+              cd.textContent = `Opening Google Reviews in ${sec}s...`;
+            }
+          }, 1000);
+        }
+      } else {
+        neg.classList.add("show");
+      }
+    }
+
+    document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submitBtn");
+      const errorMsg = document.getElementById("formError");
+      errorMsg.style.display = "none";
+
+      const name = document.getElementById("custName").value.trim();
+      const contact = document.getElementById("custContact").value.trim();
+      const message = document.getElementById("custMessage").value.trim();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+
+      const isDemoKey = !activeBiz.web3formsKey || activeBiz.web3formsKey === "YOUR_WEB3FORMS_ACCESS_KEY";
+
+      if (isDemoKey) {
+        // Safe demo mode so outreach previews always work smoothly
+        setTimeout(() => {
+          document.getElementById("ratingSection").style.display = "none";
+          document.getElementById("negativePanel").classList.remove("show");
+          document.getElementById("thanksPanel").classList.add("show");
+        }, 450);
+        return;
+      }
+
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: activeBiz.web3formsKey,
+            subject: `Private ${selectedRating}-Star Feedback for ${activeBiz.name}`,
+            business: activeBiz.name,
+            rating: `${selectedRating} / 5`,
+            customer_name: name,
+            customer_contact: contact,
+            message: message
+          })
+        });
+
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || "Submission failed");
+
+        document.getElementById("ratingSection").style.display = "none";
+        document.getElementById("negativePanel").classList.remove("show");
+        document.getElementById("thanksPanel").classList.add("show");
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send Private Feedback";
+        errorMsg.textContent = "Could not send right now. Please try again.";
+        errorMsg.style.display = "block";
+      }
+    });
+
+    loadBusiness();
+  </script>
+</body>
+</html>
