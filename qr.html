@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Standee & Outreach Generator</title>
+  <title>Unlimited QR Standee & Outreach Generator</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -25,7 +25,7 @@
     }
 
     .layout {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 390px;
@@ -33,7 +33,7 @@
       align-items: start;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -45,15 +45,40 @@
       border: 1px solid var(--border);
     }
 
-    h1 {
-      font-size: 22px;
-      margin-bottom: 6px;
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #F3F4F6;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
     }
 
-    .sub {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 20px;
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4B5563;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.08);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
     }
 
     label {
@@ -71,14 +96,22 @@
       border-radius: 12px;
       font-size: 14px;
       font-family: inherit;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
+    }
+
+    input[type="color"] {
+      padding: 4px;
+      height: 43px;
+      cursor: pointer;
     }
 
     textarea {
-      min-height: 115px;
+      min-height: 118px;
       resize: vertical;
       line-height: 1.5;
     }
+
+    .hidden { display: none; }
 
     .btn-row {
       display: grid;
@@ -113,7 +146,6 @@
       min-height: 18px;
     }
 
-    /* Printable Standee Card */
     .standee {
       background: #fff;
       border-radius: 26px;
@@ -136,10 +168,7 @@
       letter-spacing: 0.6px;
     }
 
-    .standee h2 {
-      font-size: 24px;
-      margin-bottom: 6px;
-    }
+    .standee h2 { font-size: 24px; margin-bottom: 6px; }
 
     .stars {
       color: #F59E0B;
@@ -180,13 +209,40 @@
 </head>
 <body>
   <div class="layout">
-    <!-- Left Controls -->
     <section class="panel controls">
       <h1>QR Standee & Outreach Generator</h1>
-      <p class="sub">Select a client from <code>businesses.json</code> to generate their printable QR card and ready-to-send outreach message.</p>
+      <p class="sub">Kisi bhi real business ka naam type karein — bina GitHub edit kiye foran unka live link, QR card aur message taiyar!</p>
 
-      <label for="bizSelect">Select Business</label>
-      <select id="bizSelect"></select>
+      <div class="tabs">
+        <button id="tabCustom" class="tab-btn active" type="button" onclick="switchMode('custom')">⚡ Instant Unlimited Client</button>
+        <button id="tabSaved" class="tab-btn" type="button" onclick="switchMode('saved')">Saved Demos (JSON)</button>
+      </div>
+
+      <!-- Custom Unlimited Mode -->
+      <div id="customMode">
+        <label for="customName">Business Name (Required)</label>
+        <input id="customName" type="text" placeholder="e.g. Khan Dental Studio" value="Apex Dental Clinic" />
+
+        <div class="grid-2">
+          <div>
+            <label for="customCat">Category</label>
+            <input id="customCat" type="text" placeholder="e.g. Dental Clinic, Cafe, Salon" value="Dental Clinic" />
+          </div>
+          <div>
+            <label for="customColor">Brand Color</label>
+            <input id="customColor" type="color" value="#2563EB" />
+          </div>
+        </div>
+
+        <label for="customGoogle">Google Review Link (Optional for demo)</label>
+        <input id="customGoogle" type="url" placeholder="https://g.page/r/.../review (leave blank for auto search)" />
+      </div>
+
+      <!-- Saved JSON Mode -->
+      <div id="savedMode" class="hidden">
+        <label for="bizSelect">Select Saved Business</label>
+        <select id="bizSelect"></select>
+      </div>
 
       <label for="previewUrl">Client Preview Link</label>
       <input id="previewUrl" type="text" readonly />
@@ -206,10 +262,9 @@
       <div id="toast" class="toast"></div>
     </section>
 
-    <!-- Right Printable Card -->
     <section class="standee">
-      <div class="standee-badge">We Value Your Feedback</div>
-      <h2 id="cardName">Bright Smile Dental</h2>
+      <div class="standee-badge" id="cardBadge">We Value Your Feedback</div>
+      <h2 id="cardName">Apex Dental Clinic</h2>
       <p>How was your experience today?<br/>Scan the QR code below in 10 seconds.</p>
       <div class="stars">★★★★★</div>
       <div class="qr-box">
@@ -222,40 +277,12 @@
 
   <script>
     const FALLBACK = {
-      "demo-dental": {
-        name: "Bright Smile Dental",
-        category: "Dental Clinic",
-        color: "#2563EB"
-      }
+      "demo-dental": { name: "Bright Smile Dental", category: "Dental Clinic", color: "#2563EB" }
     };
 
     let businesses = FALLBACK;
-    let qrInstance = null;
-
-    async function init() {
-      try {
-        const res = await fetch("./businesses.json", { cache: "no-store" });
-        if (res.ok) businesses = await res.json();
-      } catch (e) {}
-
-      const select = document.getElementById("bizSelect");
-      const params = new URLSearchParams(window.location.search);
-      const wanted = (params.get("b") || "").trim().toLowerCase();
-
-      Object.entries(businesses).forEach(([slug, b]) => {
-        const opt = document.createElement("option");
-        opt.value = slug;
-        opt.textContent = `${b.name} (${slug})`;
-        select.appendChild(opt);
-      });
-
-      if (wanted && businesses[wanted]) {
-        select.value = wanted;
-      }
-
-      select.addEventListener("change", () => render(select.value));
-      render(select.value);
-    }
+    let mode = "custom";
+    let qrTimeout = null;
 
     function getBaseUrl() {
       const url = new URL(window.location.href);
@@ -265,35 +292,105 @@
       return url.toString();
     }
 
-    function render(slug) {
-      const biz = businesses[slug] || Object.values(businesses)[0];
-      const link = `${getBaseUrl()}?b=${encodeURIComponent(slug)}`;
+    function slugify(str) {
+      return (str || "business").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "business";
+    }
 
-      document.documentElement.style.setProperty("--brand", biz.color || "#2563EB");
-      document.getElementById("cardName").textContent = biz.name;
+    async function init() {
+      try {
+        const res = await fetch("./businesses.json", { cache: "no-store" });
+        if (res.ok) businesses = await res.json();
+      } catch (e) {}
+
+      const select = document.getElementById("bizSelect");
+      Object.entries(businesses).forEach(([slug, b]) => {
+        const opt = document.createElement("option");
+        opt.value = slug;
+        opt.textContent = `${b.name} (${slug})`;
+        select.appendChild(opt);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const wanted = (params.get("b") || "").trim().toLowerCase();
+      if (wanted && businesses[wanted]) {
+        select.value = wanted;
+        switchMode("saved");
+      } else {
+        updateOutput();
+      }
+
+      ["customName", "customCat", "customColor", "customGoogle"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateOutput);
+      });
+      select.addEventListener("change", updateOutput);
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById("tabCustom").classList.toggle("active", mode === "custom");
+      document.getElementById("tabSaved").classList.toggle("active", mode === "saved");
+      document.getElementById("customMode").classList.toggle("hidden", mode !== "custom");
+      document.getElementById("savedMode").classList.toggle("hidden", mode !== "saved");
+      updateOutput();
+    }
+
+    function updateOutput() {
+      let name = "", cat = "", color = "#2563EB", link = "";
+
+      if (mode === "custom") {
+        name = document.getElementById("customName").value.trim() || "Your Business";
+        cat = document.getElementById("customCat").value.trim() || "Customer Feedback";
+        color = document.getElementById("customColor").value || "#2563EB";
+        const gUrl = document.getElementById("customGoogle").value.trim();
+
+        const qs = new URLSearchParams({
+          name,
+          cat,
+          color: color.replace("#", "")
+        });
+        if (gUrl) qs.set("g", gUrl);
+        link = `${getBaseUrl()}?${qs.toString()}`;
+      } else {
+        const slug = document.getElementById("bizSelect").value;
+        const biz = businesses[slug] || Object.values(businesses)[0];
+        name = biz.name;
+        cat = biz.category || "Customer Feedback";
+        color = biz.color || "#2563EB";
+        link = `${getBaseUrl()}?b=${encodeURIComponent(slug)}`;
+      }
+
+      document.documentElement.style.setProperty("--brand", color);
+      document.getElementById("cardName").textContent = name;
+      document.getElementById("cardBadge").textContent = cat;
       document.getElementById("previewUrl").value = link;
       document.getElementById("cardUrl").textContent = link;
-      document.getElementById("openPreviewBtn").href = `index.html?b=${encodeURIComponent(slug)}`;
+      document.getElementById("openPreviewBtn").href = link;
 
       document.getElementById("outreachMsg").value =
-        `Hi! I noticed ${biz.name} gets great customers. I built a quick 14-day free Google Review Shield specifically for your business — happy customers (4-5 stars) go straight to your Google Reviews, while unhappy ones send feedback privately to your inbox so you can fix it first.\n\nHere is your live preview link:\n${link}\n\nWant me to activate it free for 2 weeks? No card needed.`;
+        `Hi! I noticed ${name} gets great customers. I built a quick 14-day free Google Review Shield specifically for ${name} — happy customers (4-5 stars) go straight to your Google Reviews, while unhappy ones send feedback privately to your inbox so you can fix it first.\n\nHere is your live preview link:\n${link}\n\nWant me to activate it free for 2 weeks? No card needed.`;
 
-      const qrEl = document.getElementById("qrcode");
-      qrEl.innerHTML = "";
-      qrInstance = new QRCode(qrEl, {
-        text: link,
-        width: 210,
-        height: 210,
-        colorDark: "#111827",
-        colorLight: "#FFFFFF",
-        correctLevel: QRCode.CorrectLevel.H
-      });
+      clearTimeout(qrTimeout);
+      qrTimeout = setTimeout(() => {
+        const qrEl = document.getElementById("qrcode");
+        qrEl.innerHTML = "";
+        new QRCode(qrEl, {
+          text: link,
+          width: 210,
+          height: 210,
+          colorDark: "#111827",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }, 120);
     }
 
     function downloadQR() {
       const canvas = document.querySelector("#qrcode canvas");
       const img = document.querySelector("#qrcode img");
-      const slug = document.getElementById("bizSelect").value || "business";
+      const name = mode === "custom"
+        ? document.getElementById("customName").value.trim()
+        : document.getElementById("bizSelect").value;
+      const fileSlug = slugify(name);
 
       const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
       if (!dataUrl) {
@@ -303,7 +400,7 @@
 
       const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = `${slug}-review-qr.png`;
+      a.download = `${fileSlug}-review-qr.png`;
       a.click();
       showToast("QR PNG downloaded!");
     }
